@@ -1,12 +1,22 @@
 const Review = require('../models/Review');
 
+// GET /api/reviews/user/me — giriş yapan kullanıcının yorumları
+const getMyReviews = async (req, res) => {
+  try {
+    const reviews = await Review.find({ userId: req.user._id })
+      .sort({ createdAt: -1 });
+    res.json(reviews);
+  } catch (error) {
+    res.status(500).json({ message: 'Yorumlar alınamadı', error: error.message });
+  }
+};
+
 // GET /api/reviews/:tmdbId — filme ait tüm yorumlar
 const getReviews = async (req, res) => {
   try {
     const reviews = await Review.find({ tmdbId: req.params.tmdbId })
-      .populate('userId', 'username avatar')  // userId yerine kullanıcı bilgisini getir
-      .sort({ createdAt: -1 });               // en yeni önce
-
+      .populate('userId', 'username avatar')
+      .sort({ createdAt: -1 });
     res.json(reviews);
   } catch (error) {
     res.status(500).json({ message: 'Yorumlar alınamadı', error: error.message });
@@ -28,12 +38,10 @@ const addReview = async (req, res) => {
       comment
     });
 
-    // Kullanıcı bilgisiyle birlikte döndür
     await review.populate('userId', 'username avatar');
-
     res.status(201).json(review);
   } catch (error) {
-    if (error.code === 11000) {  // unique index hatası
+    if (error.code === 11000) {
       return res.status(400).json({ message: 'Bu filme zaten yorum yaptınız' });
     }
     res.status(500).json({ message: 'Yorum eklenemedi', error: error.message });
@@ -49,7 +57,6 @@ const updateReview = async (req, res) => {
       return res.status(404).json({ message: 'Yorum bulunamadı' });
     }
 
-    // Sadece yorumu yazan güncelleyebilir
     if (review.userId.toString() !== req.user._id.toString()) {
       return res.status(403).json({ message: 'Bu işlem için yetkiniz yok' });
     }
@@ -85,4 +92,4 @@ const deleteReview = async (req, res) => {
   }
 };
 
-module.exports = { getReviews, addReview, updateReview, deleteReview };
+module.exports = { getReviews, addReview, updateReview, deleteReview, getMyReviews };
