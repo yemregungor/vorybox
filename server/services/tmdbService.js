@@ -8,7 +8,6 @@ const tmdb = axios.create({
   }
 });
 
-// Film keşfet — tür ve minimum puana göre filtrele
 const discoverMovies = async (genreId, minRating, page = 1) => {
   const response = await tmdb.get('/discover/movie', {
     params: {
@@ -22,7 +21,6 @@ const discoverMovies = async (genreId, minRating, page = 1) => {
   return response.data;
 };
 
-// Film ara
 const searchMovies = async (query, page = 1) => {
   const response = await tmdb.get('/search/movie', {
     params: { query, page }
@@ -30,26 +28,31 @@ const searchMovies = async (query, page = 1) => {
   return response.data;
 };
 
-// Film detayı
 const getMovieDetail = async (tmdbId) => {
   const response = await tmdb.get(`/movie/${tmdbId}`, {
-    params: {
-      append_to_response: 'credits,videos'
-    }
+    params: { append_to_response: 'credits,videos' }
   });
   return response.data;
 };
 
-// Hangi platformda izlenebilir (Türkiye)
 const getWatchProviders = async (tmdbId) => {
   const response = await tmdb.get(`/movie/${tmdbId}/watch/providers`);
   return response.data.results?.TR || {};
 };
 
-// Film türleri listesi
 const getGenres = async () => {
   const response = await tmdb.get('/genre/movie/list');
   return response.data.genres;
+};
+
+const getTrending = async () => {
+  const response = await tmdb.get('/trending/movie/week');
+  return response.data;
+};
+
+const getSimilarMovies = async (tmdbId) => {
+  const response = await tmdb.get(`/movie/${tmdbId}/similar`);
+  return response.data;
 };
 
 module.exports = {
@@ -57,5 +60,7 @@ module.exports = {
   searchMovies,
   getMovieDetail,
   getWatchProviders,
-  getGenres
+  getGenres,
+  getTrending,
+  getSimilarMovies,
 };

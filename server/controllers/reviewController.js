@@ -1,6 +1,5 @@
 const Review = require('../models/Review');
 
-// GET /api/reviews/user/me — giriş yapan kullanıcının yorumları
 const getMyReviews = async (req, res) => {
   try {
     const reviews = await Review.find({ userId: req.user._id })
@@ -11,7 +10,6 @@ const getMyReviews = async (req, res) => {
   }
 };
 
-// GET /api/reviews/:tmdbId — filme ait tüm yorumlar
 const getReviews = async (req, res) => {
   try {
     const reviews = await Review.find({ tmdbId: req.params.tmdbId })
@@ -23,7 +21,6 @@ const getReviews = async (req, res) => {
   }
 };
 
-// POST /api/reviews/:tmdbId — yorum ekle
 const addReview = async (req, res) => {
   try {
     const { rating, comment, movieTitle, moviePoster } = req.body;
@@ -48,7 +45,6 @@ const addReview = async (req, res) => {
   }
 };
 
-// PUT /api/reviews/:reviewId — yorumu güncelle
 const updateReview = async (req, res) => {
   try {
     const review = await Review.findById(req.params.reviewId);
@@ -72,7 +68,6 @@ const updateReview = async (req, res) => {
   }
 };
 
-// DELETE /api/reviews/:reviewId — yorumu sil
 const deleteReview = async (req, res) => {
   try {
     const review = await Review.findById(req.params.reviewId);
@@ -92,4 +87,29 @@ const deleteReview = async (req, res) => {
   }
 };
 
-module.exports = { getReviews, addReview, updateReview, deleteReview, getMyReviews };
+// POST /api/reviews/:reviewId/like — beğen / beğeniyi geri al
+const toggleLike = async (req, res) => {
+  try {
+    const review = await Review.findById(req.params.reviewId);
+
+    if (!review) {
+      return res.status(404).json({ message: 'Yorum bulunamadı' });
+    }
+
+    const userId = req.user._id;
+    const alreadyLiked = review.likes.includes(userId);
+
+    if (alreadyLiked) {
+      review.likes = review.likes.filter((id) => id.toString() !== userId.toString());
+    } else {
+      review.likes.push(userId);
+    }
+
+    await review.save();
+    res.json({ likes: review.likes.length, liked: !alreadyLiked });
+  } catch (error) {
+    res.status(500).json({ message: 'Beğeni işlemi başarısız', error: error.message });
+  }
+};
+
+module.exports = { getReviews, addReview, updateReview, deleteReview, getMyReviews, toggleLike };

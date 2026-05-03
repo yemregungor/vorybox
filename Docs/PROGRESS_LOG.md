@@ -27,24 +27,9 @@
 - [x] Sistem mimarisi diyagramı çizildi
 - [x] MongoDB şeması tasarlandı (Users, Reviews, Watchlist)
 - [x] API endpoint listesi oluşturuldu
-- [x] PROJECT_OVERVIEW.md oluşturuldu
-- [x] PROGRESS_LOG.md oluşturuldu
+- [x] PROJECT_OVERVIEW.md ve PROGRESS_LOG.md oluşturuldu
 - [x] GitHub reposu oluşturuldu (Private), ilk commit atıldı
 - [x] .gitignore oluşturuldu
-
-#### Öğrenilen Kavramlar
-- Full-stack mimari: Frontend ve backend'in ayrı servisler olarak nasıl çalıştığı
-- REST API: Frontend'in backend'e nasıl HTTP istekleri attığı
-- JWT: Stateless kimlik doğrulamanın session'a göre avantajları
-- MongoDB Atlas: Bulut tabanlı NoSQL veritabanı, ücretsiz tier
-- TMDB API: Film verisi için harici servis kullanmanın avantajları
-
-#### Alınan Kararlar
-| Konu | Karar | Gerekçe |
-|------|-------|---------|
-| Film verisi depolama | Sadece tmdbId sakla | Atlas'ın 512MB limitini aşmamak, veri güncelliği |
-| State yönetimi | Zustand | Redux'tan daha az boilerplate |
-| Auth | JWT | Stateless, ölçeklenebilir |
 
 ---
 
@@ -55,61 +40,118 @@
 - [x] MongoDB Atlas hesabı açıldı, cluster kuruldu (ücretsiz M0)
 - [x] TMDB API key alındı
 - [x] `server/` klasörü kuruldu, npm init yapıldı
-- [x] Gerekli paketler yüklendi: express, mongoose, dotenv, cors, bcryptjs, jsonwebtoken, axios
-- [x] nodemon devDependency olarak eklendi
+- [x] Paketler yüklendi: express, mongoose, dotenv, cors, bcryptjs, jsonwebtoken, axios, nodemon
 - [x] `server/index.js` — Express sunucusu kuruldu
 - [x] `server/config/db.js` — MongoDB bağlantısı kuruldu
-- [x] `server/models/User.js` — Kullanıcı şeması (bcrypt hook ile)
-- [x] `server/models/Review.js` — Yorum şeması
+- [x] `server/models/User.js` — Kullanıcı şeması
+- [x] `server/models/Review.js` — Yorum şeması (likes alanı dahil)
 - [x] `server/models/Watchlist.js` — İzleme listesi şeması
-- [x] `server/middleware/auth.js` — JWT doğrulama middleware'i
-- [x] `server/controllers/authController.js` — Register, login, getMe
+- [x] `server/middleware/auth.js` — JWT doğrulama middleware
+- [x] `server/controllers/authController.js` — register, login, getMe
 - [x] `server/routes/auth.js` — Auth route'ları
 - [x] Thunder Client ile tüm auth endpoint'leri test edildi ✓
-- [x] GitHub'a commit atıldı: `feat: backend kurulumu ve auth sistemi tamamlandı`
 
-#### Karşılaşılan Sorunlar ve Çözümler
+#### Karşılaşılan Sorunlar
 | Sorun | Çözüm |
 |-------|-------|
-| Express 5'te `next is not a function` hatası | bcryptjs pre-save hook'unda `next` parametresi kaldırıldı |
+| Express 5'te `next is not a function` | bcryptjs pre-save hook'unda `next` kaldırıldı |
 | Windows'ta `mkdir` çoklu klasör hatası | Klasörler tek tek oluşturuldu |
-| `npm run dev` çalışmıyor | Terminal `server/` klasöründe değildi |
-
-#### Öğrenilen Kavramlar
-- `package.json` — projenin kimlik kartı, bağımlılıkları tutar
-- `npm install --save-dev` — sadece geliştirme ortamında kullanılan paketler
-- `nodemon` — dosya değişikliklerini izler, sunucuyu otomatik yeniden başlatır
-- `async/await` — asenkron işlemleri (DB sorguları) yönetmek için
-- `try/catch` — hata yakalama
-- Mongoose şemaları — MongoDB koleksiyonlarının yapısını tanımlar
-- `bcryptjs` — şifre hashleme, düz metin asla saklanmaz
-- JWT flow — token oluşturma, header'dan okuma, doğrulama
-- Middleware — istekler endpoint'e ulaşmadan önce çalışan fonksiyonlar
-- CORS — farklı portlardaki servisler arası iletişime izin verir
 
 ---
 
-## Sıradaki Oturum — Oturum 3
+### Oturum 3 — TMDB Entegrasyonu ve Tüm API Endpoint'leri
+**Tarih:** 03.05.2026
+
+#### Yapılanlar
+- [x] `server/services/tmdbService.js` — TMDB API servis katmanı
+  - discoverMovies, searchMovies, getMovieDetail, getWatchProviders
+  - getGenres, getTrending, getSimilarMovies
+- [x] `server/controllers/movieController.js` — Film endpoint'leri
+  - getGenres, discoverMovies, searchMovies, getMovieDetail
+  - getWatchProviders, getTrending, getSimilarMovies, getRecommendations
+- [x] `server/routes/movies.js` — Film route'ları
+- [x] `server/controllers/reviewController.js` — Yorum CRUD + beğeni sistemi
+  - getReviews, addReview, updateReview, deleteReview, getMyReviews, toggleLike
+- [x] `server/routes/reviews.js` — Yorum route'ları
+- [x] `server/controllers/watchlistController.js` — Watchlist CRUD
+- [x] `server/routes/watchlist.js` — Watchlist route'ları
+- [x] Thunder Client ile tüm endpoint'ler test edildi ✓
+- [x] Kişiselleştirilmiş öneri algoritması (izleme geçmişine göre tür analizi)
+
+---
+
+### Oturum 4 — Frontend Kurulumu ve Tüm Sayfalar
+**Tarih:** 03.05.2026
+
+#### Yapılanlar
+- [x] `client/` — React + Vite projesi kuruldu
+- [x] Paketler: axios, react-router-dom, zustand, tailwindcss, lucide-react
+- [x] `client/src/services/api.js` — Axios instance (JWT interceptor ile)
+- [x] `client/src/store/authStore.js` — Zustand auth state
+- [x] `client/src/store/movieStore.js` — Zustand film state
+- [x] `client/src/components/Navbar.jsx` — Sticky navbar, lucide ikonlar
+- [x] `client/src/pages/Login.jsx` — Giriş sayfası
+- [x] `client/src/pages/Register.jsx` — Kayıt sayfası
+- [x] `client/src/pages/Home.jsx` — Ana sayfa
+  - Hero banner (dönen backdrop sistemi)
+  - Film arama
+  - Tür filtreleri (pill butonlar)
+  - Minimum puan slider (toggle panel)
+  - Trend filmler bölümü
+  - Kişiselleştirilmiş öneriler bölümü
+  - Film grid (sayfalama ile)
+- [x] `client/src/pages/MovieDetail.jsx` — Film detay sayfası
+  - Backdrop, poster, meta bilgiler
+  - Yönetmen ve oyuncu kadrosu
+  - Watchlist butonları (3 durum)
+  - Streaming platformları (platform ana sayfasına link)
+  - Fragman modal (YouTube embed)
+  - Benzer filmler
+  - Yorum sistemi (puan slider + metin)
+  - Beğeni sistemi (toggle)
+- [x] `client/src/pages/Watchlist.jsx` — İzleme listesi
+  - 4 filtre: hepsi, izleyeceğim, izliyorum, izledim
+  - Durum değiştirme (dropdown)
+  - Listeden çıkarma
+- [x] `client/src/pages/Profile.jsx` — Kullanıcı profili
+  - İstatistikler (toplam, izledim, izliyorum, izleyeceğim)
+  - Son eklenen filmler
+  - Yorumlarım (silme ile)
+
+#### Tasarım Kararları
+- Renk paleti: koyu gri (#030712 tabanlı) + kırmızı aksanlar
+- Sinema afişi stili — dönen backdrop hero
+- Scrollbar: tema uyumlu (hover'da kırmızı)
+- Lucide React ikonlar (klasik emoji yerine)
+- Film kartları: sinematik hover overlay
+
+#### Bilinen Kısıtlamalar
+- Platform linkleri film-spesifik değil, platformun ana sayfasına gidiyor (TMDB'nin veri sınırı)
+- Yönetmen/oyuncu araması henüz yok (sadece film adı)
+- Mobil scrollbar optimizasyonu deploy sonrasına bırakıldı
+
+---
+
+## Sıradaki Oturum — Oturum 5
 
 ### Hedef
-TMDB API entegrasyonu ve film endpoint'lerini yazmak.
+Deploy öncesi son hazırlıklar ve deploy.
 
 ### Yapılacaklar (sırayla)
-1. `server/services/tmdbService.js` — TMDB API servis katmanı
-2. `server/controllers/movieController.js` — film arama, keşfet, detay, platformlar
-3. `server/routes/movies.js` — film route'ları
-4. `index.js`'e movie route'u ekle
-5. Thunder Client ile test et
-6. `server/controllers/reviewController.js` + `routes/reviews.js`
-7. `server/controllers/watchlistController.js` + `routes/watchlist.js`
-8. Tüm endpoint'leri test et
-9. GitHub'a commit at
+1. Tasarım ince ayarları (renk paleti alternatifleri)
+2. SEO — meta tags, Open Graph, sayfa başlıkları
+3. `server/.env.example` dosyası oluştur
+4. Railway'de backend deploy
+5. MongoDB Atlas IP whitelist güncelle (Railway IP)
+6. Vercel'de frontend deploy
+7. Frontend `.env` production URL'i güncelle
+8. Son testler
 
-### Bilinmesi Gerekenler
-- TMDB API key `.env`'de `TMDB_API_KEY` olarak tanımlı
-- TMDB base URL: `https://api.themoviedb.org/3`
-- Film keşfetme: `/discover/movie`, arama: `/search/movie`, detay: `/movie/{id}`, platformlar: `/movie/{id}/watch/providers`
-- Türkiye için platform verisi: `TR` bölge kodu kullanılacak
+### Notlar
+- İki terminal açık olmalı: `server/` → `npm run dev`, `client/` → `npm run dev`
+- MongoDB şifresi `text.txt` dosyasında
+- TMDB API key `text.txt` dosyasında
+- Express 5 kullanılıyor — bazı middleware farklılıkları olabilir
 
 ---
 
@@ -120,33 +162,51 @@ cinematch/
 ├── Docs/
 │   ├── PROJECT_OVERVIEW.md
 │   └── PROGRESS_LOG.md
+├── client/
+│   ├── src/
+│   │   ├── components/
+│   │   │   └── Navbar.jsx          ✅
+│   │   ├── pages/
+│   │   │   ├── Home.jsx            ✅
+│   │   │   ├── MovieDetail.jsx     ✅
+│   │   │   ├── Login.jsx           ✅
+│   │   │   ├── Register.jsx        ✅
+│   │   │   ├── Watchlist.jsx       ✅
+│   │   │   └── Profile.jsx         ✅
+│   │   ├── services/
+│   │   │   └── api.js              ✅
+│   │   ├── store/
+│   │   │   ├── authStore.js        ✅
+│   │   │   └── movieStore.js       ✅
+│   │   ├── App.jsx                 ✅
+│   │   ├── main.jsx                ✅
+│   │   └── index.css               ✅
+│   ├── .env                        ✅
+│   └── vite.config.js              ✅
 ├── server/
-│   ├── config/
-│   │   └── db.js           ✅
+│   ├── config/db.js                ✅
 │   ├── controllers/
-│   │   └── authController.js ✅
-│   ├── middleware/
-│   │   └── auth.js         ✅
+│   │   ├── authController.js       ✅
+│   │   ├── movieController.js      ✅
+│   │   ├── reviewController.js     ✅
+│   │   └── watchlistController.js  ✅
+│   ├── middleware/auth.js          ✅
 │   ├── models/
-│   │   ├── User.js         ✅
-│   │   ├── Review.js       ✅
-│   │   └── Watchlist.js    ✅
+│   │   ├── User.js                 ✅
+│   │   ├── Review.js               ✅
+│   │   └── Watchlist.js            ✅
 │   ├── routes/
-│   │   └── auth.js         ✅
-│   ├── services/           (boş)
-│   ├── .env                ✅ (git'e gitmez)
-│   ├── index.js            ✅
-│   └── package.json        ✅
-├── .gitignore              ✅
-└── (client/ henüz kurulmadı)
+│   │   ├── auth.js                 ✅
+│   │   ├── movies.js               ✅
+│   │   ├── reviews.js              ✅
+│   │   └── watchlist.js            ✅
+│   ├── services/tmdbService.js     ✅
+│   ├── .env                        ✅ (git'e gitmez)
+│   ├── .env.example                ❌ (oluşturulacak)
+│   └── index.js                    ✅
+├── .gitignore                      ✅
+└── README.md                       ❌ (oluşturulacak)
 ```
-
----
-
-## Bilinen Sorunlar / Notlar
-
-- Express 5 kullanılıyor (npm'den varsayılan gelen), bazı sözdizimi farklılıkları olabilir
-- `node_modules/` ve `.env` git'e gitmiyor, doğru
 
 ---
 
@@ -157,7 +217,9 @@ cinematch/
 | MongoDB cluster | `cinematch.brcpzmp.mongodb.net` |
 | MongoDB kullanıcı | `cinematch_user` |
 | Backend port | `5000` |
-| Frontend port (geliştirme) | `5173` (Vite varsayılanı) |
+| Frontend port | `5173` (Vite) |
+| TMDB dil | `tr-TR` |
+| Vote count filtresi | 1000+ oy |
 
 ---
 
@@ -169,9 +231,10 @@ cinematch/
 | MongoDB Atlas | https://www.mongodb.com/atlas |
 | Railway | https://railway.app |
 | Vercel | https://vercel.com |
-| JWT açıklaması | https://jwt.io/introduction |
-| Express 5 değişiklikleri | https://expressjs.com/en/guide/migrating-5.html |
+| JWT | https://jwt.io/introduction |
+| Express 5 | https://expressjs.com/en/guide/migrating-5.html |
+| Lucide Icons | https://lucide.dev |
 
 ---
 
-*Son güncelleme: Oturum 2 sonu*
+*Son güncelleme: Oturum 4 sonu*

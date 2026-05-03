@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const reviewSchema = new mongoose.Schema({
   userId: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'User',       // User modeline referans
+    ref: 'User',
     required: true
   },
   tmdbId: {
@@ -28,12 +28,15 @@ const reviewSchema = new mongoose.Schema({
     type: String,
     trim: true,
     maxlength: [1000, 'Yorum en fazla 1000 karakter olabilir']
-  }
+  },
+  likes: [{
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User'
+  }]
 }, {
   timestamps: true
 });
 
-// Aynı kullanıcı aynı filme iki kez yorum yapmasın
 reviewSchema.index({ userId: 1, tmdbId: 1 }, { unique: true });
 
 module.exports = mongoose.model('Review', reviewSchema);

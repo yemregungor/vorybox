@@ -1,6 +1,6 @@
 const tmdbService = require('../services/tmdbService');
+const Watchlist = require('../models/Watchlist');
 
-// GET /api/movies/genres
 const getGenres = async (req, res) => {
   try {
     const genres = await tmdbService.getGenres();
@@ -10,7 +10,6 @@ const getGenres = async (req, res) => {
   }
 };
 
-// GET /api/movies/discover?genreId=28&minRating=7&page=1
 const discoverMovies = async (req, res) => {
   try {
     const { genreId, minRating = 6, page = 1 } = req.query;
@@ -21,15 +20,10 @@ const discoverMovies = async (req, res) => {
   }
 };
 
-// GET /api/movies/search?q=inception
 const searchMovies = async (req, res) => {
   try {
     const { q, page = 1 } = req.query;
-
-    if (!q) {
-      return res.status(400).json({ message: 'Arama terimi gerekli' });
-    }
-
+    if (!q) return res.status(400).json({ message: 'Arama terimi gerekli' });
     const data = await tmdbService.searchMovies(q, page);
     res.json(data);
   } catch (error) {
@@ -37,7 +31,6 @@ const searchMovies = async (req, res) => {
   }
 };
 
-// GET /api/movies/:tmdbId
 const getMovieDetail = async (req, res) => {
   try {
     const { tmdbId } = req.params;
@@ -48,7 +41,6 @@ const getMovieDetail = async (req, res) => {
   }
 };
 
-// GET /api/movies/:tmdbId/providers
 const getWatchProviders = async (req, res) => {
   try {
     const { tmdbId } = req.params;
@@ -59,10 +51,91 @@ const getWatchProviders = async (req, res) => {
   }
 };
 
+const getTrending = async (req, res) => {
+  try {
+    const data = await tmdbService.getTrending();
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ message: 'Trend filmler alınamadı', error: error.message });
+  }
+};
+
+const getSimilarMovies = async (req, res) => {
+  try {
+    const { tmdbId } = req.params;
+    const data = await tmdbService.getSimilarMovies(tmdbId);
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ message: 'Benzer filmler alınamadı', error: error.message });
+  }
+};
+
+// GET /api/movies/recommendations — kişiselleştirilmiş öneriler
+const getRecommendations = async (req, res) => {
+  try {
+    // Kullanıcının izlediği filmleri al
+    const watched = await Watchlist.find({
+      userId: req.user._id,
+      status: 'izledim'
+    });
+
+    // İzlenen film yoksa trend filmleri döndür
+    if (watched.length === 0) {
+      const trending = await tmdbService.getTrending();
+      return res.json({
+        movies: trending.results,
+        basedOn: null
+      });
+    }
+
+    // İzlenen filmlerin detaylarını çek ve tür frekanslarını hesapla
+    const genreFrequency = {};
+    
+    await Promise.all(
+      watched.slice(0, 10).map(async (item) => {
+        try {
+          const detail = await tmdbService.getMovieDetail(item.tmdbId);
+          detail.genres?.forEach((g) => {
+            genreFrequency[g.id] = (genreFrequency[g.id] || 0) + 1;
+          });
+        } catch (err) {
+          // Film detayı alınamazsa geç
+        }
+      })
+    );
+
+    // En çok izlenen türü bul
+    const topGenreId = Object.entries(genreFrequency)
+      .sort((a, b) => b[1] - a[1])[0]?.[0];
+
+    if (!topGenreId) {
+      const trending = await tmdbService.getTrending();
+      return res.json({ movies: trending.results, basedOn: null });
+    }
+
+    // O türde film öner, zaten izlenenleri filtrele
+    const watchedIds = watched.map((w) => w.tmdbId);
+    const recommended = await tmdbService.discoverMovies(topGenreId, 7, 1);
+    const filtered = recommended.results.filter(
+      (m) => !watchedIds.includes(m.id)
+    ).slice(0, 12);
+
+    res.json({
+      movies: filtered,
+      basedOn: topGenreId,
+    });
+  } catch (error) {
+    res.status(500).json({ message: 'Öneriler alınamadı', error: error.message });
+  }
+};
+
 module.exports = {
   getGenres,
   discoverMovies,
   searchMovies,
   getMovieDetail,
-  getWatchProviders
+  getWatchProviders,
+  getTrending,
+  getSimilarMovies,
+  getRecommendations,
 };
