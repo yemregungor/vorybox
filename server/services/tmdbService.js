@@ -4,7 +4,7 @@ const tmdb = axios.create({
   baseURL: process.env.TMDB_BASE_URL,
   params: {
     api_key: process.env.TMDB_API_KEY,
-    language: 'tr-TR'  // Türkçe içerik
+    language: 'tr-TR'
   }
 });
 
@@ -14,7 +14,7 @@ const discoverMovies = async (genreId, minRating, page = 1) => {
     params: {
       with_genres: genreId,
       'vote_average.gte': minRating,
-      'vote_count.gte': 100,  // Az oylanmış filmleri eleyelim
+      'vote_count.gte': 1000,
       sort_by: 'vote_average.desc',
       page
     }
@@ -34,7 +34,7 @@ const searchMovies = async (query, page = 1) => {
 const getMovieDetail = async (tmdbId) => {
   const response = await tmdb.get(`/movie/${tmdbId}`, {
     params: {
-      append_to_response: 'credits,videos'  // Oyuncu kadrosu ve fragman
+      append_to_response: 'credits,videos'
     }
   });
   return response.data;
@@ -43,7 +43,6 @@ const getMovieDetail = async (tmdbId) => {
 // Hangi platformda izlenebilir (Türkiye)
 const getWatchProviders = async (tmdbId) => {
   const response = await tmdb.get(`/movie/${tmdbId}/watch/providers`);
-  // TR verisini döndür, yoksa boş obje
   return response.data.results?.TR || {};
 };
 
