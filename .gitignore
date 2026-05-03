@@ -1,0 +1,17 @@
+ # Bağımlılıklar
+node_modules/
+
+# Ortam değişkenleri (API key, şifre — asla git'e gitmez!)
+.env
+.env.local
+
+# Kişisel notlar
+Docs/text.txt
+
+# Build çıktıları
+dist/
+build/
+
+# İşletim sistemi dosyaları
+.DS_Store
+Thumbs.db
