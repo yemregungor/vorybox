@@ -9,8 +9,10 @@
 
 - **Proje adı:** Vorybox (eski adı: CineMatch)
 - **Başlangıç tarihi:** 03.05.2026
-- **Aktif branch:** main
-- **Deploy durumu:** Henüz deploy edilmedi
+- **Aktif branch:** master
+- **Deploy durumu:** ✅ Canlıda
+  - Frontend: https://vorybox.vercel.app
+  - Backend: https://vorybox-production.up.railway.app
 
 ---
 
@@ -134,26 +136,46 @@
 
 ---
 
-## Sıradaki Oturum — Oturum 5
+### Oturum 5 — Deploy
+**Tarih:** 03.05.2026
 
-### Hedef
-Deploy öncesi son hazırlıklar ve deploy.
+#### Yapılanlar
+- [x] `server/.env.example` oluşturuldu
+- [x] `README.md` oluşturuldu
+- [x] SEO meta tags eklendi (`client/index.html` — description, keywords, Open Graph)
+- [x] GitHub repo adı `cinematch` → **vorybox** olarak güncellendi
+- [x] Railway hesabı açıldı, backend deploy edildi
+  - Root Directory: `server` olarak ayarlandı
+  - Environment variables Railway'e eklendi (MONGODB_URI, JWT_SECRET, TMDB_API_KEY, TMDB_BASE_URL, CLIENT_URL, NODE_ENV)
+  - Domain oluşturuldu: `vorybox-production.up.railway.app`
+- [x] MongoDB Atlas Network Access güncellendi (0.0.0.0/0 — Railway için)
+- [x] Vercel hesabı açıldı, frontend deploy edildi
+  - Root Directory: `client` olarak ayarlandı
+  - Framework: Vite seçildi
+  - Domain: `vorybox.vercel.app`
+- [x] `client/.env.production` oluşturuldu (VITE_API_URL production URL'iyle)
+- [x] CORS sorunu çözüldü (Railway'de CLIENT_URL güncellendi)
+- [x] Production testleri yapıldı ✓
 
-### Yapılacaklar (sırayla)
-1. `server/.env.example` dosyası oluştur
-2. `README.md` oluştur
-3. SEO — meta tags, Open Graph, sayfa başlıkları
-4. Railway'de backend deploy
-5. MongoDB Atlas IP whitelist güncelle (0.0.0.0/0 — Railway için)
-6. Vercel'de frontend deploy
-7. Frontend `.env` production URL'i güncelle (VITE_API_URL)
-8. Son testler (production ortamında)
+#### Karşılaşılan Sorunlar
+| Sorun | Çözüm |
+|-------|-------|
+| Railway ana klasörü deploy etmeye çalıştı | Root Directory `server` olarak ayarlandı |
+| MongoDB IP whitelist hatası | Atlas'ta 0.0.0.0/0 eklendi |
+| Vercel environment variable build'e girmiyordu | `client/.env.production` dosyası oluşturuldu |
+| Vercel önbellek sorunu — eski build kullanılıyordu | Purge Cache yapıldı, önbellek kırıldı |
+| CORS hatası — frontend backend'e erişemiyordu | Railway'de CLIENT_URL `https://vorybox.vercel.app` yapıldı |
+
+---
+
+## Sıradaki Oturum — Oturum 6
 
 ### Deploy Sonrası Yapılacaklar
 - Tasarım & renk revizyonu (production'da gerçek cihazda görünce karar verilecek)
 - Mobil uyumluluk iyileştirmeleri
 - Mobil scrollbar gizleme
 - Yönetmen/oyuncu araması
+- Dizi desteği eklenmesi (TMDB `/tv` endpoint'leri — backend büyük değişiklik gerektirmiyor)
 - Daha fazla özellik (beğeni sistemi genişletme, koleksiyonlar vb.)
 - Mobil uygulama (React Native — backend aynen kullanılacak)
 
@@ -161,14 +183,15 @@ Deploy öncesi son hazırlıklar ve deploy.
 - İki terminal açık olmalı: `server/` → `npm run dev`, `client/` → `npm run dev`
 - MongoDB şifresi ve TMDB API key `Docs/text.txt` dosyasında
 - Express 5 kullanılıyor — bazı middleware farklılıkları olabilir
-- Proje adı Vorybox, GitHub repo adı hâlâ `cinematch` (değiştirilebilir)
+- Railway ücretsiz $5 kredi ile çalışıyor, aylık ~$0.50-2 harcıyor
+- Vercel tamamen ücretsiz ve süresiz
 
 ---
 
 ## Proje Dosya Yapısı — Mevcut Durum
 
 ```
-cinematch/                          ← GitHub repo adı (Vorybox olarak güncellenebilir)
+vorybox/                            ← GitHub repo adı güncellendi
 ├── Docs/
 │   ├── PROJECT_OVERVIEW.md
 │   ├── PROGRESS_LOG.md
@@ -192,8 +215,9 @@ cinematch/                          ← GitHub repo adı (Vorybox olarak güncel
 │   │   ├── App.jsx                 ✅
 │   │   ├── main.jsx                ✅
 │   │   └── index.css               ✅
-│   ├── .env                        ✅
-│   ├── index.html                  ✅
+│   ├── .env                        ✅ (localhost — git'e gitmez)
+│   ├── .env.production             ✅ (production URL — git'e gider)
+│   ├── index.html                  ✅ (SEO meta tags eklendi)
 │   └── vite.config.js              ✅
 ├── server/
 │   ├── config/db.js                ✅
@@ -214,10 +238,10 @@ cinematch/                          ← GitHub repo adı (Vorybox olarak güncel
 │   │   └── watchlist.js            ✅
 │   ├── services/tmdbService.js     ✅
 │   ├── .env                        ✅ (git'e gitmez)
-│   ├── .env.example                ❌ (bir sonraki oturumda oluşturulacak)
+│   ├── .env.example                ✅
 │   └── index.js                    ✅
 ├── .gitignore                      ✅
-└── README.md                       ❌ (bir sonraki oturumda oluşturulacak)
+└── README.md                       ✅
 ```
 
 ---
@@ -228,8 +252,10 @@ cinematch/                          ← GitHub repo adı (Vorybox olarak güncel
 |-------|-------|
 | MongoDB cluster | `cinematch.brcpzmp.mongodb.net` |
 | MongoDB kullanıcı | `cinematch_user` |
-| Backend port | `5000` |
-| Frontend port | `5173` (Vite) |
+| Backend port (local) | `5000` |
+| Backend URL (production) | `https://vorybox-production.up.railway.app` |
+| Frontend URL (production) | `https://vorybox.vercel.app` |
+| Frontend port (local) | `5173` (Vite) |
 | TMDB dil | `tr-TR` |
 | Vote count filtresi | 1000+ oy |
 
@@ -249,4 +275,4 @@ cinematch/                          ← GitHub repo adı (Vorybox olarak güncel
 
 ---
 
-*Son güncelleme: Oturum 4 sonu*
+*Son güncelleme: Oturum 5 sonu*
