@@ -6,10 +6,8 @@ const connectDB = require('./config/db');
 
 const app = express();
 
-// Veritabanına bağlan
 connectDB();
 
-// Middleware
 app.use(express.json());
 app.use(cors({
   origin: process.env.CLIENT_URL || 'http://localhost:5173',
@@ -18,14 +16,19 @@ app.use(cors({
 
 // Routes
 const authRoutes = require('./routes/auth');
-app.use('/api/auth', authRoutes);
+const movieRoutes = require('./routes/movies');
+const reviewRoutes = require('./routes/reviews');
+const watchlistRoutes = require('./routes/watchlist');
 
-// Test endpoint
+app.use('/api/auth', authRoutes);
+app.use('/api/movies', movieRoutes);
+app.use('/api/reviews', reviewRoutes);
+app.use('/api/watchlist', watchlistRoutes);
+
 app.get('/', (req, res) => {
   res.json({ message: 'CineMatch API çalışıyor 🎬' });
 });
 
-// Sunucuyu başlat
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`Sunucu ${PORT} portunda çalışıyor`);

@@ -1,0 +1,88 @@
+const Review = require('../models/Review');
+
+// GET /api/reviews/:tmdbId — filme ait tüm yorumlar
+const getReviews = async (req, res) => {
+  try {
+    const reviews = await Review.find({ tmdbId: req.params.tmdbId })
+      .populate('userId', 'username avatar')  // userId yerine kullanıcı bilgisini getir
+      .sort({ createdAt: -1 });               // en yeni önce
+
+    res.json(reviews);
+  } catch (error) {
+    res.status(500).json({ message: 'Yorumlar alınamadı', error: error.message });
+  }
+};
+
+// POST /api/reviews/:tmdbId — yorum ekle
+const addReview = async (req, res) => {
+  try {
+    const { rating, comment, movieTitle, moviePoster } = req.body;
+    const tmdbId = req.params.tmdbId;
+
+    const review = await Review.create({
+      userId: req.user._id,
+      tmdbId,
+      movieTitle,
+      moviePoster,
+      rating,
+      comment
+    });
+
+    // Kullanıcı bilgisiyle birlikte döndür
+    await review.populate('userId', 'username avatar');
+
+    res.status(201).json(review);
+  } catch (error) {
+    if (error.code === 11000) {  // unique index hatası
+      return res.status(400).json({ message: 'Bu filme zaten yorum yaptınız' });
+    }
+    res.status(500).json({ message: 'Yorum eklenemedi', error: error.message });
+  }
+};
+
+// PUT /api/reviews/:reviewId — yorumu güncelle
+const updateReview = async (req, res) => {
+  try {
+    const review = await Review.findById(req.params.reviewId);
+
+    if (!review) {
+      return res.status(404).json({ message: 'Yorum bulunamadı' });
+    }
+
+    // Sadece yorumu yazan güncelleyebilir
+    if (review.userId.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ message: 'Bu işlem için yetkiniz yok' });
+    }
+
+    const { rating, comment } = req.body;
+    review.rating = rating ?? review.rating;
+    review.comment = comment ?? review.comment;
+    await review.save();
+
+    res.json(review);
+  } catch (error) {
+    res.status(500).json({ message: 'Yorum güncellenemedi', error: error.message });
+  }
+};
+
+// DELETE /api/reviews/:reviewId — yorumu sil
+const deleteReview = async (req, res) => {
+  try {
+    const review = await Review.findById(req.params.reviewId);
+
+    if (!review) {
+      return res.status(404).json({ message: 'Yorum bulunamadı' });
+    }
+
+    if (review.userId.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ message: 'Bu işlem için yetkiniz yok' });
+    }
+
+    await review.deleteOne();
+    res.json({ message: 'Yorum silindi' });
+  } catch (error) {
+    res.status(500).json({ message: 'Yorum silinemedi', error: error.message });
+  }
+};
+
+module.exports = { getReviews, addReview, updateReview, deleteReview };
