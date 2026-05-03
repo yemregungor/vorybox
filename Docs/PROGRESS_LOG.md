@@ -1,4 +1,4 @@
-# CineMatch — Progress Log
+# Vorybox — Progress Log
 
 > Bu dosya her oturum sonunda güncellenir.
 > Amaç: Bağlamı korumak, neyin bittiğini ve sıradakini netleştirmek.
@@ -7,7 +7,7 @@
 
 ## Genel Durum
 
-- **Proje adı:** CineMatch
+- **Proje adı:** Vorybox (eski adı: CineMatch)
 - **Başlangıç tarihi:** 03.05.2026
 - **Aktif branch:** main
 - **Deploy durumu:** Henüz deploy edilmedi
@@ -80,7 +80,7 @@
 
 ---
 
-### Oturum 4 — Frontend Kurulumu ve Tüm Sayfalar
+### Oturum 4 — Frontend, Tasarım ve Özellikler
 **Tarih:** 03.05.2026
 
 #### Yapılanlar
@@ -88,47 +88,49 @@
 - [x] Paketler: axios, react-router-dom, zustand, tailwindcss, lucide-react
 - [x] `client/src/services/api.js` — Axios instance (JWT interceptor ile)
 - [x] `client/src/store/authStore.js` — Zustand auth state
-- [x] `client/src/store/movieStore.js` — Zustand film state
-- [x] `client/src/components/Navbar.jsx` — Sticky navbar, lucide ikonlar
+- [x] `client/src/store/movieStore.js` — Zustand film state (trending, recommendations, pagination)
+- [x] `client/src/components/Navbar.jsx` — Sticky navbar, lucide ikonlar, glassmorphism
 - [x] `client/src/pages/Login.jsx` — Giriş sayfası
 - [x] `client/src/pages/Register.jsx` — Kayıt sayfası
 - [x] `client/src/pages/Home.jsx` — Ana sayfa
-  - Hero banner (dönen backdrop sistemi)
+  - Hero banner (dönen backdrop sistemi — trend filmlerden)
+  - Gradient başlık efekti
   - Film arama
-  - Tür filtreleri (pill butonlar)
+  - Tür filtreleri (pill butonlar, yatay scroll)
   - Minimum puan slider (toggle panel)
-  - Trend filmler bölümü
+  - Trend filmler bölümü (sıralama numarasıyla)
   - Kişiselleştirilmiş öneriler bölümü
   - Film grid (sayfalama ile)
+  - Arama temizle butonu
 - [x] `client/src/pages/MovieDetail.jsx` — Film detay sayfası
-  - Backdrop, poster, meta bilgiler
+  - Backdrop, poster, meta bilgiler (lucide ikonlar)
   - Yönetmen ve oyuncu kadrosu
   - Watchlist butonları (3 durum)
   - Streaming platformları (platform ana sayfasına link)
   - Fragman modal (YouTube embed)
   - Benzer filmler
   - Yorum sistemi (puan slider + metin)
-  - Beğeni sistemi (toggle)
+  - Beğeni sistemi (toggle, 👍)
 - [x] `client/src/pages/Watchlist.jsx` — İzleme listesi
-  - 4 filtre: hepsi, izleyeceğim, izliyorum, izledim
-  - Durum değiştirme (dropdown)
-  - Listeden çıkarma
 - [x] `client/src/pages/Profile.jsx` — Kullanıcı profili
-  - İstatistikler (toplam, izledim, izliyorum, izleyeceğim)
-  - Son eklenen filmler
-  - Yorumlarım (silme ile)
+- [x] Custom scrollbar (tema uyumlu, hover'da kırmızı)
+- [x] Proje adı CineMatch → **Vorybox** olarak güncellendi
+  - package.json dosyaları güncellendi
+  - index.html title güncellendi (lang="tr" de eklendi)
+  - Navbar logosu güncellendi
 
 #### Tasarım Kararları
-- Renk paleti: koyu gri (#030712 tabanlı) + kırmızı aksanlar
+- Renk paleti: koyu gri (#030712 tabanlı) + kırmızı aksanlar — deploy sonrası revize edilecek
 - Sinema afişi stili — dönen backdrop hero
-- Scrollbar: tema uyumlu (hover'da kırmızı)
-- Lucide React ikonlar (klasik emoji yerine)
+- Scrollbar: tema uyumlu
+- Lucide React ikonlar
 - Film kartları: sinematik hover overlay
+- Filtre paneli varsayılan gizli, toggle ile açılıyor
 
 #### Bilinen Kısıtlamalar
 - Platform linkleri film-spesifik değil, platformun ana sayfasına gidiyor (TMDB'nin veri sınırı)
-- Yönetmen/oyuncu araması henüz yok (sadece film adı)
-- Mobil scrollbar optimizasyonu deploy sonrasına bırakıldı
+- Yönetmen/oyuncu araması henüz yok (sadece film adı) — ileride eklenecek
+- Mobil optimizasyon deploy sonrasına bırakıldı
 
 ---
 
@@ -138,30 +140,39 @@
 Deploy öncesi son hazırlıklar ve deploy.
 
 ### Yapılacaklar (sırayla)
-1. Tasarım ince ayarları (renk paleti alternatifleri)
-2. SEO — meta tags, Open Graph, sayfa başlıkları
-3. `server/.env.example` dosyası oluştur
+1. `server/.env.example` dosyası oluştur
+2. `README.md` oluştur
+3. SEO — meta tags, Open Graph, sayfa başlıkları
 4. Railway'de backend deploy
-5. MongoDB Atlas IP whitelist güncelle (Railway IP)
+5. MongoDB Atlas IP whitelist güncelle (0.0.0.0/0 — Railway için)
 6. Vercel'de frontend deploy
-7. Frontend `.env` production URL'i güncelle
-8. Son testler
+7. Frontend `.env` production URL'i güncelle (VITE_API_URL)
+8. Son testler (production ortamında)
+
+### Deploy Sonrası Yapılacaklar
+- Tasarım & renk revizyonu (production'da gerçek cihazda görünce karar verilecek)
+- Mobil uyumluluk iyileştirmeleri
+- Mobil scrollbar gizleme
+- Yönetmen/oyuncu araması
+- Daha fazla özellik (beğeni sistemi genişletme, koleksiyonlar vb.)
+- Mobil uygulama (React Native — backend aynen kullanılacak)
 
 ### Notlar
 - İki terminal açık olmalı: `server/` → `npm run dev`, `client/` → `npm run dev`
-- MongoDB şifresi `text.txt` dosyasında
-- TMDB API key `text.txt` dosyasında
+- MongoDB şifresi ve TMDB API key `Docs/text.txt` dosyasında
 - Express 5 kullanılıyor — bazı middleware farklılıkları olabilir
+- Proje adı Vorybox, GitHub repo adı hâlâ `cinematch` (değiştirilebilir)
 
 ---
 
 ## Proje Dosya Yapısı — Mevcut Durum
 
 ```
-cinematch/
+cinematch/                          ← GitHub repo adı (Vorybox olarak güncellenebilir)
 ├── Docs/
 │   ├── PROJECT_OVERVIEW.md
-│   └── PROGRESS_LOG.md
+│   ├── PROGRESS_LOG.md
+│   └── text.txt                    ← MongoDB şifresi + TMDB API key (git'e gitmiyor)
 ├── client/
 │   ├── src/
 │   │   ├── components/
@@ -182,6 +193,7 @@ cinematch/
 │   │   ├── main.jsx                ✅
 │   │   └── index.css               ✅
 │   ├── .env                        ✅
+│   ├── index.html                  ✅
 │   └── vite.config.js              ✅
 ├── server/
 │   ├── config/db.js                ✅
@@ -202,10 +214,10 @@ cinematch/
 │   │   └── watchlist.js            ✅
 │   ├── services/tmdbService.js     ✅
 │   ├── .env                        ✅ (git'e gitmez)
-│   ├── .env.example                ❌ (oluşturulacak)
+│   ├── .env.example                ❌ (bir sonraki oturumda oluşturulacak)
 │   └── index.js                    ✅
 ├── .gitignore                      ✅
-└── README.md                       ❌ (oluşturulacak)
+└── README.md                       ❌ (bir sonraki oturumda oluşturulacak)
 ```
 
 ---

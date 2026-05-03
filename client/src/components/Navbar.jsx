@@ -17,7 +17,7 @@ function Navbar() {
         <Link to="/" className="flex items-center gap-2 group">
           <Clapperboard size={26} className="text-red-500 group-hover:text-red-400 transition" />
           <span className="text-xl font-black tracking-tight text-white group-hover:text-red-400 transition">
-            Cine<span className="text-red-500">Match</span>
+            Vory<span className="text-red-500">box</span>
           </span>
         </Link>
 
