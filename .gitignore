@@ -1,17 +1,16 @@
- # Bağımlılıklar
+# Dependencies
 node_modules/
 
-# Ortam değişkenleri (API key, şifre — asla git'e gitmez!)
+# Environment variables (never commit real keys)
 .env
 .env.local
+.env.*.local
+.env.production
 
-# Kişisel notlar
-Docs/text.txt
-
-# Build çıktıları
+# Build output
 dist/
 build/
 
-# İşletim sistemi dosyaları
+# OS files
 .DS_Store
 Thumbs.db

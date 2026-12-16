@@ -26,7 +26,7 @@ app.use('/api/reviews', reviewRoutes);
 app.use('/api/watchlist', watchlistRoutes);
 
 app.get('/', (req, res) => {
-  res.json({ message: 'CineMatch API çalışıyor 🎬' });
+  res.json({ message: 'Vorybox API is running 🎬' });
 });
 
 const PORT = process.env.PORT || 5000;
